@@ -1,0 +1,27 @@
+
+local VIPRoom = {}
+
+VIPRoom.Settings = {
+    Name = "FIESTA VIP",
+    Theme = "Luxury Mexican Nightclub",
+    MainColor = Color3.fromRGB(180, 0, 30),
+    SecondaryColor = Color3.fromRGB(255, 190, 50),
+    Neon = true
+}
+
+VIPRoom.Furniture = {
+    "LuxurySofa",
+    "VIPTable",
+    "Speaker",
+    "LEDLights",
+    "GoldDecorations"
+}
+
+VIPRoom.Features = {
+    "PrivateEntrance",
+    "VIPDanceFloor",
+    "ExclusiveMusic",
+    "VIPSeating"
+}
+
+return VIPRoom
