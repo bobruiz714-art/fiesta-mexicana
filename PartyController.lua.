@@ -1,0 +1,22 @@
+
+local Players = game:GetService("Players")
+
+local Party = {}
+
+Party.IsOpen = false
+
+function Party.Toggle()
+    Party.IsOpen = not Party.IsOpen
+
+    if Party.IsOpen then
+        print("🇲🇽 FIESTA MEXICANA IS OPEN!")
+    else
+        print("The party is closed!")
+    end
+end
+
+Players.PlayerAdded:Connect(function(player)
+    print(player.Name .. " joined Fiesta Mexicana!")
+end)
+
+return Party
