@@ -1,0 +1,30 @@
+
+local VIP = {}
+
+VIP.Price = 99
+
+VIP.Members = {}
+
+function VIP.Purchase(player, money)
+    if VIP.Members[player.UserId] then
+        return true, "You already have VIP!"
+    end
+
+    if money < VIP.Price then
+        return false, "You need more money!"
+    end
+
+    VIP.Members[player.UserId] = true
+
+    return true, "Welcome to VIP, " .. player.Name .. "!"
+end
+
+function VIP.HasAccess(player)
+    return VIP.Members[player.UserId] == true
+end
+
+function VIP.Remove(player)
+    VIP.Members[player.UserId] = nil
+end
+
+return VIP
