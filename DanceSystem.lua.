@@ -1,0 +1,26 @@
+
+local Dance = {}
+
+Dance.Animations = {
+    "Dance1",
+    "Dance2",
+    "Dance3",
+    "Dance4"
+}
+
+function Dance.GetDances()
+    return Dance.Animations
+end
+
+function Dance.ChooseDance(name)
+    for _, dance in pairs(Dance.Animations) do
+        if dance == name then
+            print("💃 Selected dance: " .. name)
+            return true
+        end
+    end
+
+    return false
+end
+
+return Dance
