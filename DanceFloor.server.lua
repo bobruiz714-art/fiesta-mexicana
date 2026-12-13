@@ -1,157 +1,99 @@
 
--- FIESTA MEXICANA: MAIN DANCE FLOOR
--- Place this Script in ServerScriptService
+-- FIESTA MEXICANA - MAIN DANCE FLOOR
+-- Place this Script in ServerScriptService in Roblox Studio.
 
 local Players = game:GetService("Players")
-
--- CHANGE THIS TO YOUR ROBLOX USER ID
 local OWNER_USER_ID = 3790463902
 
-local floorFolder = Instance.new("Folder")
-floorFolder.Name = "FiestaDanceFloor"
-floorFolder.Parent = workspace
-
-local colors = {
-    Color3.fromRGB(255, 0, 40),
-    Color3.fromRGB(0, 255, 100),
-    Color3.fromRGB(0, 120, 255),
-    Color3.fromRGB(180, 0, 255),
-    Color3.fromRGB(255, 180, 0)
-}
+local floor = Instance.new("Part")
+floor.Name = "FiestaDanceFloor"
+floor.Size = Vector3.new(100, 1, 100)
+floor.Position = Vector3.new(0, 1, 0)
+floor.Anchored = true
+floor.Material = Enum.Material.Neon
+floor.Color = Color3.fromRGB(150, 0, 255)
+floor.Parent = workspace
 
 local lightsOn = true
-local colorIndex = 1
-local musicIndex = 1
-
--- Add your permitted Roblox audio IDs here.
-local songs = {
-    {name = "Mexican Fiesta", id = ""},
-    {name = "Regional Mexican", id = ""},
-    {name = "Cumbia Party", id = ""},
-    {name = "Latin Dance", id = ""}
+local colors = {
+    Color3.fromRGB(255, 0, 80),
+    Color3.fromRGB(0, 200, 255),
+    Color3.fromRGB(255, 180, 0),
+    Color3.fromRGB(150, 0, 255),
+    Color3.fromRGB(0, 255, 120)
 }
+local colorIndex = 1
 
--- Create the huge dance floor
-for x = 1, 12 do
-    for z = 1, 12 do
-        local tile = Instance.new("Part")
-        tile.Name = "DanceTile"
-        tile.Size = Vector3.new(9, 1, 9)
-        tile.Position = Vector3.new(
-            x * 9 - 58,
-            1,
-            z * 9 - 58
-        )
-        tile.Anchored = true
-        tile.Material = Enum.Material.Neon
-        tile.Color = colors[math.random(1, #colors)]
-        tile.Parent = floorFolder
-    end
+local function makeControl(name, position, action)
+    local button = Instance.new("Part")
+    button.Name = name
+    button.Size = Vector3.new(5, 1, 5)
+    button.Position = position
+    button.Anchored = true
+    button.Material = Enum.Material.Neon
+    button.Color = Color3.fromRGB(255, 200, 0)
+    button.Parent = workspace
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = name
+    prompt.ObjectText = "DJ Controls"
+    prompt.HoldDuration = 0
+    prompt.Parent = button
+
+    prompt.Triggered:Connect(function(player)
+        if player.UserId ~= OWNER_USER_ID then return end
+        action()
+    end)
 end
 
--- DJ booth
-local booth = Instance.new("Part")
-booth.Name = "DJBooth"
-booth.Size = Vector3.new(20, 7, 5)
-booth.Position = Vector3.new(0, 4, -70)
-booth.Anchored = true
-booth.Material = Enum.Material.Metal
-booth.Color = Color3.fromRGB(25, 25, 30)
-booth.Parent = floorFolder
-
--- Music
-local music = Instance.new("Sound")
-music.Name = "PartyMusic"
-music.Volume = 0.5
-music.Looped = false
-music.Parent = booth
-
--- DJ light controls
-local lightPrompt = Instance.new("ProximityPrompt")
-lightPrompt.ActionText = "Change Lights"
-lightPrompt.ObjectText = "DJ Controls"
-lightPrompt.Parent = booth
-
-local musicPrompt = Instance.new("ProximityPrompt")
-musicPrompt.ActionText = "Next Song"
-musicPrompt.ObjectText = "Music Controls"
-musicPrompt.KeyboardKeyCode = Enum.KeyCode.E
-musicPrompt.Parent = booth
-
-local function isOwner(player)
-    return player.UserId == OWNER_USER_ID
-end
-
-lightPrompt.Triggered:Connect(function(player)
-    if not isOwner(player) then return end
-
+makeControl("Toggle Lights", Vector3.new(55, 2, 0), function()
     lightsOn = not lightsOn
-
-    for _, tile in ipairs(floorFolder:GetChildren()) do
-        if tile.Name == "DanceTile" then
-            tile.Material = lightsOn
-                and Enum.Material.Neon
-                or Enum.Material.SmoothPlastic
-        end
-    end
+    floor.Transparency = lightsOn and 0 or 0.35
+    floor.Material = lightsOn and Enum.Material.Neon or Enum.Material.SmoothPlastic
 end)
 
-lightPrompt.Triggered:Connect(function(player)
-    if not isOwner(player) then return end
-
+makeControl("Change Colors", Vector3.new(55, 2, 8), function()
     colorIndex = (colorIndex % #colors) + 1
-
-    for _, tile in ipairs(floorFolder:GetChildren()) do
-        if tile.Name == "DanceTile" then
-            tile.Color = colors[colorIndex]
-        end
-    end
+    floor.Color = colors[colorIndex]
 end)
 
-musicPrompt.Triggered:Connect(function(player)
-    if not isOwner(player) then return end
-
-    musicIndex = (musicIndex % #songs) + 1
-
-    local song = songs[musicIndex]
-
-    music:Stop()
-
-    if song.id ~= "" then
-        music.SoundId = "rbxassetid://" .. song.id
-        music:Play()
-    end
-
-    print("Now playing: " .. song.name)
-end)
-
--- OWNER NAME TAG
 local function addOwnerTag(player, character)
-    if not isOwner(player) then return end
+    if player.UserId ~= OWNER_USER_ID then return end
 
-    local head = character:WaitForChild("Head")
+    local head = character:WaitForChild("Head", 10)
+    if not head then return end
 
     local tag = Instance.new("BillboardGui")
     tag.Name = "OwnerTag"
-    tag.Size = UDim2.new(0, 180, 0, 45)
+    tag.Size = UDim2.fromOffset(160, 45)
     tag.StudsOffset = Vector3.new(0, 3, 0)
     tag.AlwaysOnTop = true
     tag.Parent = head
 
     local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, 0, 1, 0)
+    label.Size = UDim2.fromScale(1, 1)
     label.BackgroundTransparency = 1
-    label.Text = "👑 OWNER"
-    label.TextColor3 = Color3.fromRGB(255, 200, 40)
+    label.Text = "★ FIESTA OWNER ★"
+    label.TextColor3 = Color3.fromRGB(255, 210, 0)
     label.TextScaled = true
     label.Font = Enum.Font.GothamBold
     label.Parent = tag
 end
 
-Players.PlayerAdded:Connect(function(player)
+local function setupPlayer(player)
     player.CharacterAdded:Connect(function(character)
         addOwnerTag(player, character)
     end)
-end)
 
-print("FIESTA MEXICANA DANCE FLOOR READY!")
+    if player.Character then
+        addOwnerTag(player, player.Character)
+    end
+end
+
+Players.PlayerAdded:Connect(setupPlayer)
+
+for _, player in ipairs(Players:GetPlayers()) do
+    setupPlayer(player)
+end
+
+print("Fiesta Mexicana dance floor loaded!")
